@@ -1,0 +1,36 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nginx-config
+  namespace: taskmanager
+  labels:
+    app: taskmanager
+    tier: frontend
+data:
+  default.conf: |
+    server {
+        listen       80;
+        server_name  localhost;
+        root         /usr/share/nginx/html;
+        index        index.html;
+
+        # Proxy API requests to the backend K8s Service
+        location /api/ {
+            proxy_pass         http://backend-service.taskmanager.svc.cluster.local:3000;
+            proxy_http_version 1.1;
+            proxy_set_header   Host              $host;
+            proxy_set_header   X-Real-IP         $remote_addr;
+            proxy_set_header   X-Forwarded-For   $proxy_add_x_forwarded_for;
+            proxy_set_header   X-Forwarded-Proto $scheme;
+        }
+
+        # Proxy health check endpoint
+        location /health {
+            proxy_pass http://backend-service.taskmanager.svc.cluster.local:3000;
+        }
+
+        # SPA fallback
+        location / {
+            try_files $uri $uri/ /index.html;
+        }
+    }

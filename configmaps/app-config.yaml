@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: taskmanager
+  labels:
+    app: taskmanager
+data:
+  # Database config (non-sensitive)
+  DB_HOST: "database-service"
+  DB_PORT: "5432"
+  DB_NAME: "taskmanager"
+  POSTGRES_DB: "taskmanager"
+
+  # Backend config
+  BACKEND_PORT: "3000"
+
+  # Frontend config — internal DNS for the backend Service
+  VITE_API_URL: "http://backend-service:3000"
